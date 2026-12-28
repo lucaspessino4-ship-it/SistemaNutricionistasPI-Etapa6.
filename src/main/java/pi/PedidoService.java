@@ -1,0 +1,3 @@
+package pi;
+import java.util.*;
+public final class PedidoService{private final PedidoRepository repo;private final Calculadora calculadora;public PedidoService(PedidoRepository repo,Calculadora calculadora){this.repo=Objects.requireNonNull(repo);this.calculadora=Objects.requireNonNull(calculadora);}public Pedido gerar(Cardapio c,int pessoas){if(c==null||pessoas<=0)throw new IllegalArgumentException("Pedido inválido");var itens=c.itens().stream().map(i->new ItemPedido(i.alimento(),i.perCapita(),calculadora.total(i.perCapita(),pessoas))).toList();var p=new Pedido(UUID.randomUUID(),c,pessoas,itens);repo.salvar(p);return p;}public List<Pedido> consultar(){return repo.listar();}}
