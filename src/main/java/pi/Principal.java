@@ -1,0 +1,9 @@
+package pi;
+import java.math.BigDecimal;
+import java.util.*;
+public class Principal {
+ static int testes;
+ static void verificar(boolean ok,String nome){if(!ok)throw new AssertionError(nome);testes++;System.out.println("OK: "+nome);}
+ static void rejeitar(Runnable r,String nome){try{r.run();}catch(IllegalArgumentException e){verificar(true,nome);return;}throw new AssertionError(nome);}
+ public static void main(String[] args){var arroz=new Alimento(1,"Arroz","Grãos","kg");var feijao=new Alimento(2,"Feijão","Grãos","kg");var frango=new Alimento(3,"Frango","Proteína","kg");var itens=List.of(new ItemCardapio(arroz,new BigDecimal("0.08")),new ItemCardapio(feijao,new BigDecimal("0.06")),new ItemCardapio(frango,new BigDecimal("0.12")));var c=new Cardapio(1,"Almoço escolar",itens);var s=new PedidoService(new MemoriaPedidoRepository(),new Calculadora());var p=s.gerar(c,100);String[] totais={"8","6","12"};for(int i=0;i<3;i++)verificar(p.itens().get(i).total().compareTo(new BigDecimal(totais[i]))==0,p.itens().get(i).alimento().nome()+": "+totais[i]+" kg");verificar(s.consultar().size()==1,"Pedido persistido");rejeitar(()->s.gerar(c,0),"Zero pessoas");rejeitar(()->s.gerar(c,-1),"Pessoas negativas");rejeitar(()->new Cardapio(2,"Vazio",List.of()),"Cardápio vazio");rejeitar(()->new Cardapio(2,"Duplicado",List.of(itens.get(0),itens.get(0))),"Alimento duplicado");rejeitar(()->new ItemCardapio(arroz,BigDecimal.ZERO),"Porção zero");rejeitar(()->new Alimento(4,"","Grãos","kg"),"Nome vazio");verificar(s.consultar().size()==1,"Pedidos inválidos não gravados");verificar(new Calculadora().total(new BigDecimal("0.125"),3).equals(new BigDecimal("0.375")),"Precisão decimal");System.out.println("Total aprovado: "+testes);}
+}
