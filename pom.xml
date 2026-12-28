@@ -3,14 +3,20 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>br.pi</groupId>
     <artifactId>nutricionistas</artifactId>
-    <version>6.0</version>
-    <name>Sistema Nutricionistas PI - Etapa 6</name>
+    <version>7.0</version>
+    <name>Nutricionistas - Testes JUnit - Etapa 7</name>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>17</maven.compiler.release>
         <exec.mainClass>pi.Principal</exec.mainClass>
     </properties>
     <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>6.1.3</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
@@ -39,6 +45,9 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.6.1</version>
+                <configuration>
+                    <failIfNoTests>true</failIfNoTests>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

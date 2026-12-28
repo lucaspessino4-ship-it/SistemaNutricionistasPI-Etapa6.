@@ -1,6 +1,25 @@
 # Sistema de pedidos para nutricionistas
 
-Projeto Integrador, Etapa 6. Aplicação Java 17 com Maven, Swing e persistência opcional em MySQL. O núcleo de cálculo também funciona sem interface gráfica.
+## Etapa 7 · Testes JUnit
+
+Este projeto Maven contém o código da Etapa 6 em `src/main/java` e os testes da Etapa 7 em `src/test/java/pi`. O JUnit Jupiter 6.1.3 é uma dependência exclusiva dos testes. A suíte funciona sem MySQL e sem abrir a interface Swing.
+
+1. No NetBeans, abra a pasta que contém o `pom.xml`. Selecione JDK 17 ou superior e aguarde o Maven baixar as dependências na primeira execução.
+2. Clique com o botão direito no projeto e escolha **Testar** (Test). No terminal, na mesma pasta, use `mvn test`.
+3. Confira o total de 30 testes, com zero falhas, erros ou testes ignorados. O Maven gera relatórios em `target/surefire-reports`.
+
+| Classe | Casos | Regras verificadas |
+| --- | ---: | --- |
+| [CalculadoraTest](src/test/java/pi/CalculadoraTest.java) | 12 | RF05 · Multiplicação, valores inválidos e preservação das unidades |
+| [CardapioTest](src/test/java/pi/CardapioTest.java) | 8 | RF02 e RF03 · Itens obrigatórios, repetição, precisão e limites |
+| [CadastroServiceTest](src/test/java/pi/CadastroServiceTest.java) | 5 | RF01, RF02, RF03 e RF06 · Inclusão, vínculos e consulta |
+| [PedidoServiceTest](src/test/java/pi/PedidoServiceTest.java) | 5 | RF04, RF05 e RF07 · Simulação, gravação e histórico em memória |
+
+Cada linha de dados dos testes parametrizados conta como uma execução. Para rodar apenas a calculadora, use `mvn -Dtest=CalculadoraTest test`. A operação **Executar** da IDE chama o programa da Etapa 6. Use **Testar** para executar o JUnit.
+
+## Aplicação da Etapa 6
+
+A aplicação usa Java 17, Swing e persistência opcional em MySQL. O núcleo de cálculo também funciona sem interface gráfica.
 
 ## Executar no NetBeans
 
@@ -20,7 +39,7 @@ Na raiz do projeto, execute `mvn package`. O JAR simples funciona sem biblioteca
 | `mvn exec:java -Dexec.args=--mysql` | Abre a janela com banco persistente |
 | `mvn exec:java -Dexec.args=--testar-mysql` | Executa a suíte e o teste de rollback no banco de testes |
 
-O Maven inclui o Connector/J no classpath de execução. O JAR simples não incorpora o driver. A suíte está no método principal e exige execução explícita após o empacotamento.
+O Maven inclui o Connector/J no classpath de execução. O JAR simples não incorpora o driver. As verificações antigas do método principal são independentes dos 30 testes JUnit executados pelo Maven.
 
 ## Roteiro de demonstração
 
