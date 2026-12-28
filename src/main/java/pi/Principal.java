@@ -1,9 +1,39 @@
 package pi;
-import java.math.BigDecimal;
-import java.util.*;
-public class Principal {
- static int testes;
- static void verificar(boolean ok,String nome){if(!ok)throw new AssertionError(nome);testes++;System.out.println("OK: "+nome);}
- static void rejeitar(Runnable r,String nome){try{r.run();}catch(IllegalArgumentException e){verificar(true,nome);return;}throw new AssertionError(nome);}
- public static void main(String[] args){var arroz=new Alimento(1,"Arroz","Grãos","kg");var feijao=new Alimento(2,"Feijão","Grãos","kg");var frango=new Alimento(3,"Frango","Proteína","kg");var itens=List.of(new ItemCardapio(arroz,new BigDecimal("0.08")),new ItemCardapio(feijao,new BigDecimal("0.06")),new ItemCardapio(frango,new BigDecimal("0.12")));var c=new Cardapio(1,"Almoço escolar",itens);var s=new PedidoService(new MemoriaPedidoRepository(),new Calculadora());var p=s.gerar(c,100);String[] totais={"8","6","12"};for(int i=0;i<3;i++)verificar(p.itens().get(i).total().compareTo(new BigDecimal(totais[i]))==0,p.itens().get(i).alimento().nome()+": "+totais[i]+" kg");verificar(s.consultar().size()==1,"Pedido persistido");rejeitar(()->s.gerar(c,0),"Zero pessoas");rejeitar(()->s.gerar(c,-1),"Pessoas negativas");rejeitar(()->new Cardapio(2,"Vazio",List.of()),"Cardápio vazio");rejeitar(()->new Cardapio(2,"Duplicado",List.of(itens.get(0),itens.get(0))),"Alimento duplicado");rejeitar(()->new ItemCardapio(arroz,BigDecimal.ZERO),"Porção zero");rejeitar(()->new Alimento(4,"","Grãos","kg"),"Nome vazio");verificar(s.consultar().size()==1,"Pedidos inválidos não gravados");verificar(new Calculadora().total(new BigDecimal("0.125"),3).equals(new BigDecimal("0.375")),"Precisão decimal");System.out.println("Total aprovado: "+testes);}
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import pi.jdbc.Banco;
+import pi.jdbc.CatalogoJdbc;
+import pi.jdbc.JdbcPedidoRepository;
+import pi.testes.TestesSistema;
+import pi.testes.TesteTransacao;
+
+public final class Principal {
+    private Principal() {}
+
+    public static void main(String[] args) {
+        String modo = args.length == 0 ? "--testar" : args[0];
+        switch (modo) {
+            case "--testar" -> testar(null);
+            case "--testar-mysql" -> testar(new Banco());
+            default -> throw new IllegalArgumentException("Modo desconhecido.");
+        }
+    }
+
+    private static void testar(Banco banco) {
+        var relogio = Clock.fixed(Instant.parse("2026-12-28T12:00:00Z"), ZoneOffset.UTC);
+        Catalogo catalogo = banco == null ? new CatalogoMemoria() : new CatalogoJdbc(banco);
+        PedidoRepository repo = banco == null ? new MemoriaPedidoRepository() : new JdbcPedidoRepository(banco);
+        var jdbc = banco == null ? null : new TesteTransacao(banco);
+        if (jdbc != null) jdbc.exigirBaseVazia();
+        else System.out.println("Sistema Nutricionistas PI / Etapa 6 / Memória");
+        var testes = new TestesSistema(new CadastroService(catalogo), new PedidoService(catalogo, repo, relogio));
+        int total = testes.executar();
+        if (jdbc != null) {
+            jdbc.verificarRollback();
+            total++;
+        }
+        System.out.printf("Resultado final: %d testes aprovados, 0 falhas.%n", total);
+    }
 }

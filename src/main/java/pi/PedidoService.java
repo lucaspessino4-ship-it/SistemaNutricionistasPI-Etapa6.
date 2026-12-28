@@ -1,3 +1,34 @@
 package pi;
-import java.util.*;
-public final class PedidoService{private final PedidoRepository repo;private final Calculadora calculadora;public PedidoService(PedidoRepository repo,Calculadora calculadora){this.repo=Objects.requireNonNull(repo);this.calculadora=Objects.requireNonNull(calculadora);}public Pedido gerar(Cardapio c,int pessoas){if(c==null||pessoas<=0)throw new IllegalArgumentException("Pedido inválido");var itens=c.itens().stream().map(i->new ItemPedido(i.alimento(),i.perCapita(),calculadora.total(i.perCapita(),pessoas))).toList();var p=new Pedido(UUID.randomUUID(),c,pessoas,itens);repo.salvar(p);return p;}public List<Pedido> consultar(){return repo.listar();}}
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+public final class PedidoService {
+    private final ConsultaCardapios menus;
+    private final PedidoRepository repositorio;
+    private final Clock relogio;
+
+    public PedidoService(ConsultaCardapios menus, PedidoRepository repositorio,
+                         Clock relogio) {
+        this.menus = menus;
+        this.repositorio = repositorio;
+        this.relogio = relogio;
+    }
+
+    public List<ItemPedido> simular(int cardapioId, int pessoas) {
+        return Calculadora.calcular(menus.buscarCardapio(cardapioId), pessoas);
+    }
+
+    public Pedido gerar(int cardapioId, int pessoas) {
+        Cardapio menu = menus.buscarCardapio(cardapioId);
+        var pedido = new Pedido(UUID.randomUUID(), menu, pessoas, LocalDate.now(relogio));
+        repositorio.salvar(pedido);
+        return pedido;
+    }
+
+    public List<Pedido> consultar() {
+        return repositorio.listar();
+    }
+}
